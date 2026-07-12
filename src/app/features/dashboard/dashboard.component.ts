@@ -1,8 +1,51 @@
-import { Component } from '@angular/core';
+import { Component, inject, signal, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { DatePipe } from '@angular/common';
+import { DashboardService } from '../../core/services/dashboard.service';
+import { AuthService } from '../../core/services/auth.service';
+import { DashboardData } from '../../core/models/dashboard.model';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  template: `<h1>Dashboard</h1><p>Bienvenido a DevBoard</p>`
+  imports: [DatePipe],
+  templateUrl: './dashboard.component.html',
+  styleUrl: 'dashboard.component.css'
 })
-export class DashboardComponent {}
+export class DashboardComponent implements OnInit {
+  private dashboardService = inject(DashboardService);
+  private authService = inject(AuthService);
+  private router = inject(Router);
+
+  readonly data = signal<DashboardData | null>(null);
+  readonly isLoading = signal(true);
+  readonly error = signal<string | null>(null);
+
+  readonly statusLabels: Record<string, string> = {
+    Applied: 'Aplicado',
+    PhoneScreen: 'Phone Screen',
+    TechnicalInterview: 'Entrevista Técnica',
+    Interview: 'Entrevista',
+    Offer: 'Oferta',
+    Rejected: 'Rechazado',
+    Withdrawn: 'Retirado'
+  };
+
+  ngOnInit(): void {
+    this.dashboardService.getDashboard().subscribe({
+      next: (data) => {
+        this.data.set(data);
+        this.isLoading.set(false);
+      },
+      error: () => {
+        this.error.set('No se pudieron cargar los datos del dashboard.');
+        this.isLoading.set(false);
+      }
+    });
+  }
+
+  logout(): void {
+    this.authService.logout();
+    this.router.navigate(['/login']);
+  }
+}
