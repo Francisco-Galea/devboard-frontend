@@ -63,6 +63,7 @@
                   {{ statusLabels[app.currentStatus] ?? app.currentStatus }}
                 </span>
                 <span class="date">{{ app.appliedAt | date:'dd/MM/yyyy' }}</span>
+                <button class="btn-edit" (click)="goToEdit($event, app.id)">Editar</button>
               </div>
             </li>
           }

@@ -1,0 +1,64 @@
+<div class="page">
+  <header class="header">
+    <div class="header-left">
+      <button class="back-btn" (click)="goBack()">← Postulaciones</button>
+      <h1>{{ isEditing() ? 'Editar postulación' : 'Nueva postulación' }}</h1>
+    </div>
+  </header>
+
+  <div class="content">
+    @if (isLoading()) {
+      <div class="loading">Cargando...</div>
+    } @else {
+
+      @if (error()) {
+        <div class="error-banner">{{ error() }}</div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form">
+
+        <div class="field">
+          <label for="companyName">Empresa *</label>
+          <input id="companyName" type="text" formControlName="companyName" />
+          @if (form.controls.companyName.invalid && form.controls.companyName.touched) {
+            <span class="field-error">La empresa es obligatoria.</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="position">Puesto *</label>
+          <input id="position" type="text" formControlName="position" />
+          @if (form.controls.position.invalid && form.controls.position.touched) {
+            <span class="field-error">El puesto es obligatorio.</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="appliedAt">Fecha de postulación *</label>
+          <input id="appliedAt" type="date" formControlName="appliedAt" />
+          @if (form.controls.appliedAt.invalid && form.controls.appliedAt.touched) {
+            <span class="field-error">La fecha es obligatoria.</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="jobUrl">URL de la oferta</label>
+          <input id="jobUrl" type="url" formControlName="jobUrl" placeholder="https://..." />
+        </div>
+
+        <div class="field">
+          <label for="notes">Notas</label>
+          <textarea id="notes" formControlName="notes" rows="4" placeholder="Detalles sobre la posición, requisitos, etc."></textarea>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn-secondary" (click)="goBack()">Cancelar</button>
+          <button type="submit" class="btn-primary" [disabled]="form.invalid || isSaving()">
+            {{ isSaving() ? 'Guardando...' : isEditing() ? 'Guardar cambios' : 'Crear postulación' }}
+          </button>
+        </div>
+
+      </form>
+    }
+  </div>
+</div>

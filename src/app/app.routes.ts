@@ -19,4 +19,18 @@ export const routes: Routes = [
       import('./features/job-applications/job-applications.component')
         .then(m => m.JobApplicationsComponent)
   },
+  {
+  path: 'job-applications/new',
+  canActivate: [authGuard],
+  loadComponent: () =>
+    import('./features/job-applications/job-applications-form/job-applications-form.component')
+      .then(m => m.JobApplicationFormComponent)
+  },
+  {
+  path: 'job-applications/:id/edit',
+  canActivate: [authGuard],
+  loadComponent: () =>
+    import('./features/job-applications/job-applications-form/job-applications-form.component')
+      .then(m => m.JobApplicationFormComponent)
+  },
 ];

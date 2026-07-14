@@ -82,4 +82,9 @@ export class JobApplicationsComponent implements OnInit {
     this.filterStatus.set('');
     this.filterText.set('');
   }
+
+  goToEdit(event: Event, id: string): void {
+  event.stopPropagation();
+  this.router.navigate(['/job-applications', id, 'edit']);
+  }
 }
