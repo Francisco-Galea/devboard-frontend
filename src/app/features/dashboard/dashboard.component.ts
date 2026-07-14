@@ -48,4 +48,8 @@ export class DashboardComponent implements OnInit {
     this.authService.logout();
     this.router.navigate(['/login']);
   }
+
+  goToApplications(): void {
+  this.router.navigate(['/job-applications']);
+  }
 }

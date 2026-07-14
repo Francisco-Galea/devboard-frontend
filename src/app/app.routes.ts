@@ -12,4 +12,11 @@ export const routes: Routes = [
       import('./features/dashboard/dashboard.component')
         .then(m => m.DashboardComponent)
   },
+  {
+    path: 'job-applications',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/job-applications/job-applications.component')
+        .then(m => m.JobApplicationsComponent)
+  },
 ];

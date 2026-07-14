@@ -196,3 +196,19 @@
   flex-direction: column;
   gap: 0.25rem;
 }
+
+.actions {
+  margin-bottom: 1.5rem;
+}
+
+.btn-action {
+  background: #1a1a2e;
+  color: white;
+  border: none;
+  padding: 0.625rem 1.25rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  cursor: pointer;
+
+  &:hover { background: #2d2d4e; }
+}
