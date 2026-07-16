@@ -52,4 +52,12 @@ export class DashboardComponent implements OnInit {
   goToApplications(): void {
   this.router.navigate(['/job-applications']);
   }
+
+  goToApplication(jobApplicationId: string): void {
+  this.router.navigate(['/job-applications', jobApplicationId]);
+  }
+
+  goToContacts(): void {
+  this.router.navigate(['/contacts']);
+  }
 }

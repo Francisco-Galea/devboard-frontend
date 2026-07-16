@@ -1,0 +1,67 @@
+<div class="page">
+  <header class="header">
+    <div class="header-left">
+      <button class="back-btn" (click)="goBack()">← Contactos</button>
+      <h1>{{ isEditing() ? 'Editar contacto' : 'Nuevo contacto' }}</h1>
+    </div>
+  </header>
+
+  <div class="content">
+    @if (isLoading()) {
+      <div class="loading">Cargando...</div>
+    } @else {
+
+      @if (error()) {
+        <div class="error-banner">{{ error() }}</div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form">
+
+        <div class="field">
+          <label for="fullName">Nombre completo *</label>
+          <input id="fullName" type="text" formControlName="fullName" />
+          @if (form.controls.fullName.invalid && form.controls.fullName.touched) {
+            <span class="field-error">El nombre es obligatorio.</span>
+          }
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="company">Empresa</label>
+            <input id="company" type="text" formControlName="company" />
+          </div>
+          <div class="field">
+            <label for="role">Rol</label>
+            <input id="role" type="text" formControlName="role" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" formControlName="email" />
+          @if (form.controls.email.invalid && form.controls.email.touched) {
+            <span class="field-error">Ingresá un email válido.</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="linkedInUrl">LinkedIn</label>
+          <input id="linkedInUrl" type="url" formControlName="linkedInUrl" placeholder="https://linkedin.com/in/..." />
+        </div>
+
+        <div class="field">
+          <label for="notes">Notas</label>
+          <textarea id="notes" formControlName="notes" rows="3" placeholder="Cómo lo conociste, contexto, etc."></textarea>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn-secondary" (click)="goBack()">Cancelar</button>
+          <button type="submit" class="btn-primary" [disabled]="form.invalid || isSaving()">
+            {{ isSaving() ? 'Guardando...' : isEditing() ? 'Guardar cambios' : 'Crear contacto' }}
+          </button>
+        </div>
+
+      </form>
+    }
+  </div>
+</div>

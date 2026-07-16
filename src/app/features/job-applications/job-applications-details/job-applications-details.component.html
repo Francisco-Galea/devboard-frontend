@@ -1,0 +1,199 @@
+<div class="page">
+  <header class="header">
+    <div class="header-left">
+      <button class="back-btn" (click)="goBack()">← Postulaciones</button>
+      @if (data()) {
+        <h1>{{ data()!.companyName }}</h1>
+      }
+    </div>
+    @if (data()) {
+      <div class="header-actions">
+        <button class="btn-edit" (click)="goToEdit()">Editar</button>
+        <button class="btn-delete" (click)="onDelete()" [disabled]="isDeleting()">
+          {{ isDeleting() ? 'Eliminando...' : 'Eliminar' }}
+        </button>
+      </div>
+    }
+  </header>
+
+  <div class="content">
+
+    @if (isLoading()) {
+      <div class="loading">Cargando...</div>
+    }
+
+    @if (error()) {
+      <div class="error-banner">{{ error() }}</div>
+    }
+
+    @if (data(); as d) {
+      <div class="grid">
+
+        <!-- Info principal -->
+        <section class="panel">
+          <h2>Información</h2>
+          <div class="info-grid">
+            <span class="info-label">Empresa</span>
+            <span class="info-value">{{ d.companyName }}</span>
+
+            <span class="info-label">Puesto</span>
+            <span class="info-value">{{ d.position }}</span>
+
+            <span class="info-label">Estado actual</span>
+            <span class="info-value">
+              <span class="status-badge status-{{ d.currentStatus.toLowerCase() }}">
+                {{ statusLabels[d.currentStatus] ?? d.currentStatus }}
+              </span>
+            </span>
+
+            <span class="info-label">Fecha postulación</span>
+            <span class="info-value">{{ d.appliedAt | date:'dd/MM/yyyy' }}</span>
+
+            @if (d.jobUrl) {
+              <span class="info-label">URL oferta</span>
+              <a class="info-value link" [href]="d.jobUrl" target="_blank">Ver oferta →</a>
+            }
+
+            @if (d.contactFullName) {
+              <span class="info-label">Contacto</span>
+              <span class="info-value">{{ d.contactFullName }}</span>
+            }
+
+            @if (d.notes) {
+              <span class="info-label">Notas</span>
+              <span class="info-value">{{ d.notes }}</span>
+            }
+          </div>
+        </section>
+
+        <!-- Cambio de estado -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Historial de estados</h2>
+            <button
+              class="btn-status"
+              (click)="showStatusForm.set(!showStatusForm())"
+            >
+              {{ showStatusForm() ? 'Cancelar' : '+ Cambiar estado' }}
+            </button>
+          </div>
+
+          @if (showStatusForm()) {
+            <form [formGroup]="statusForm" (ngSubmit)="onChangeStatus()" class="status-form">
+              <select formControlName="newStatus">
+                <option value="">Seleccioná un estado</option>
+                @for (status of statuses; track status) {
+                  <option [value]="status">{{ statusLabels[status] }}</option>
+                }
+              </select>
+              <textarea
+                formControlName="notes"
+                rows="2"
+                placeholder="Notas opcionales sobre el cambio..."
+              ></textarea>
+              <button
+                type="submit"
+                class="btn-primary"
+                [disabled]="statusForm.invalid || isChangingStatus()"
+              >
+                {{ isChangingStatus() ? 'Guardando...' : 'Confirmar cambio' }}
+              </button>
+            </form>
+          }
+
+          <ul class="history-list">
+            @for (entry of d.statusHistory; track entry.id) {
+              <li class="history-item">
+                <div class="history-dot"></div>
+                <div class="history-content">
+                  <span class="status-badge status-{{ entry.status.toLowerCase() }}">
+                    {{ statusLabels[entry.status] ?? entry.status }}
+                  </span>
+                  @if (entry.notes) {
+                    <p class="history-notes">{{ entry.notes }}</p>
+                  }
+                  <span class="history-date">{{ entry.changedAt | date:'dd/MM/yyyy HH:mm' }}</span>
+                </div>
+              </li>
+            }
+          </ul>
+        </section>
+
+        <!-- Entrevistas -->
+<section class="panel full-width">
+  <div class="panel-header">
+    <h2>Entrevistas</h2>
+    <button
+      class="btn-status"
+      (click)="showInterviewForm.set(!showInterviewForm())"
+    >
+      {{ showInterviewForm() ? 'Cancelar' : '+ Agregar entrevista' }}
+    </button>
+  </div>
+
+  @if (showInterviewForm()) {
+    <form [formGroup]="interviewForm" (ngSubmit)="onCreateInterview()" class="status-form">
+      <select formControlName="type">
+        <option value="">Tipo de entrevista</option>
+        @for (type of interviewTypes; track type) {
+          <option [value]="type">{{ interviewTypeLabels[type] }}</option>
+        }
+      </select>
+
+      <div class="field-inline">
+        <label>Fecha y hora</label>
+        <input type="datetime-local" formControlName="scheduledAt" />
+      </div>
+
+      <textarea
+        formControlName="notes"
+        rows="2"
+        placeholder="Notas opcionales..."
+      ></textarea>
+
+      <button
+        type="submit"
+        class="btn-primary"
+        [disabled]="interviewForm.invalid || isSavingInterview()"
+      >
+        {{ isSavingInterview() ? 'Guardando...' : 'Agregar entrevista' }}
+      </button>
+    </form>
+  }
+
+  @if (data()!.interviews.length === 0) {
+    <p class="empty">Sin entrevistas registradas.</p>
+  } @else {
+    <ul class="interview-list">
+      @for (interview of data()!.interviews; track interview.id) {
+        <li class="interview-item">
+          <div>
+            <p class="interview-type">
+              {{ interviewTypeLabels[interview.type] ?? interview.type }}
+            </p>
+            @if (interview.notes) {
+              <p class="interview-notes">{{ interview.notes }}</p>
+            }
+          </div>
+          <div class="interview-right">
+            <span class="interview-date">
+              {{ interview.scheduledAt | date:'dd/MM/yyyy HH:mm' }}
+            </span>
+            <button
+              class="btn-delete-small"
+              (click)="onDeleteInterview(interview.id)"
+              [disabled]="isDeletingInterview() === interview.id"
+            >
+              {{ isDeletingInterview() === interview.id ? '...' : 'Eliminar' }}
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+      </div>
+    }
+  </div>
+</div>

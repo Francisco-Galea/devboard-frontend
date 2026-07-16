@@ -21,6 +21,7 @@ export interface LastApplication {
 
 export interface UpcomingInterview {
   id: string;
+  jobApplicationId: string;
   companyName: string;
   position: string;
   type: string;

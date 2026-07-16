@@ -1,0 +1,62 @@
+<div class="page">
+  <header class="header">
+    <div class="header-left">
+      <button class="back-btn" (click)="goBack()">← Contactos</button>
+      @if (data()) {
+        <h1>{{ data()!.fullName }}</h1>
+      }
+    </div>
+    @if (data()) {
+      <div class="header-actions">
+        <button class="btn-edit" (click)="goToEdit()">Editar</button>
+        <button class="btn-delete" (click)="onDelete()" [disabled]="isDeleting()">
+          {{ isDeleting() ? 'Eliminando...' : 'Eliminar' }}
+        </button>
+      </div>
+    }
+  </header>
+
+  <div class="content">
+    @if (isLoading()) {
+      <div class="loading">Cargando...</div>
+    }
+
+    @if (error()) {
+      <div class="error-banner">{{ error() }}</div>
+    }
+
+    @if (data(); as c) {
+      <section class="panel">
+        <div class="avatar-header">
+          <div class="avatar">{{ c.fullName[0].toUpperCase() }}</div>
+          <div>
+            <p class="name">{{ c.fullName }}</p>
+            @if (c.role || c.company) {
+              <p class="meta">{{ c.role }}{{ c.role && c.company ? ' · ' : '' }}{{ c.company }}</p>
+            }
+          </div>
+        </div>
+
+        <div class="info-grid">
+          @if (c.email) {
+            <span class="info-label">Email</span>
+            <a class="info-value link" [href]="'mailto:' + c.email">{{ c.email }}</a>
+          }
+
+          @if (c.linkedInUrl) {
+            <span class="info-label">LinkedIn</span>
+            <a class="info-value link" [href]="c.linkedInUrl" target="_blank">Ver perfil →</a>
+          }
+
+          @if (c.notes) {
+            <span class="info-label">Notas</span>
+            <span class="info-value">{{ c.notes }}</span>
+          }
+
+          <span class="info-label">Agregado el</span>
+          <span class="info-value">{{ c.createdAt | date:'dd/MM/yyyy' }}</span>
+        </div>
+      </section>
+    }
+  </div>
+</div>

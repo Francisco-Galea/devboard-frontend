@@ -38,6 +38,9 @@
           <button class="btn-action" (click)="goToApplications()">
             Ver todas las postulaciones →
           </button>
+          <button class="btn-action" (click)="goToContacts()">
+            Ver contactos →
+          </button>
         </div>
       </section>
 
@@ -87,7 +90,7 @@
           } @else {
             <ul class="interview-list">
               @for (interview of d.upcomingInterviews; track interview.id) {
-                <li class="interview-item">
+                <li class="interview-item" (click)="goToApplication(interview.jobApplicationId)" style="cursor:pointer">
                   <div class="interview-info">
                     <p class="company">{{ interview.companyName }}</p>
                     <p class="position">{{ interview.type }}</p>
