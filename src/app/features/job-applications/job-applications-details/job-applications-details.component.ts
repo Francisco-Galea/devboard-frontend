@@ -5,11 +5,12 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { JobApplicationService } from '../../../core/services/job-application.service';
 import { InterviewService } from '../../../core/services/interview.service';
 import { JobApplicationDetail } from '../../../core/models/job-application.model';
+import { NavbarComponent } from '../../../shared/navbar/navbar.component';
 
 @Component({
   selector: 'app-job-application-detail',
   standalone: true,
-  imports: [DatePipe, ReactiveFormsModule],
+  imports: [DatePipe, ReactiveFormsModule, NavbarComponent],
   templateUrl: './job-applications-details.component.html',
   styleUrl: './job-applications-details.component.css'
 })

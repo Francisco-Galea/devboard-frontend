@@ -1,0 +1,17 @@
+<nav class="navbar">
+  <span class="brand" routerLink="/dashboard">DevBoard</span>
+
+  <div class="links">
+    <a routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+      Dashboard
+    </a>
+    <a routerLink="/job-applications" routerLinkActive="active">
+      Postulaciones
+    </a>
+    <a routerLink="/contacts" routerLinkActive="active">
+      Contactos
+    </a>
+  </div>
+
+  <button class="logout-btn" (click)="logout()">Cerrar sesión</button>
+</nav>

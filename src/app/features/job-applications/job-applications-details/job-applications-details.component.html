@@ -1,10 +1,7 @@
 <div class="page">
   <header class="header">
     <div class="header-left">
-      <button class="back-btn" (click)="goBack()">← Postulaciones</button>
-      @if (data()) {
-        <h1>{{ data()!.companyName }}</h1>
-      }
+      <app-navbar />
     </div>
     @if (data()) {
       <div class="header-actions">

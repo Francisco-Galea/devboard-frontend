@@ -1,10 +1,5 @@
 <div class="page">
-  <header class="header">
-    <div class="header-left">
-      <button class="back-btn" (click)="goBack()">← Contactos</button>
-      <h1>{{ isEditing() ? 'Editar contacto' : 'Nuevo contacto' }}</h1>
-    </div>
-  </header>
+    <app-navbar />
 
   <div class="content">
     @if (isLoading()) {

@@ -4,11 +4,12 @@ import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { JobApplicationService } from '../../core/services/job-application.service';
 import { JobApplication } from '../../core/models/job-application.model';
+import { NavbarComponent } from '../../shared/navbar/navbar.component';
 
 @Component({
   selector: 'app-job-applications',
   standalone: true,
-  imports: [DatePipe, FormsModule],
+  imports: [DatePipe, FormsModule, NavbarComponent],
   templateUrl: './job-applications.component.html',
   styleUrl: './job-applications.component.css'
 })

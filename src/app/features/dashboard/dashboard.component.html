@@ -1,8 +1,5 @@
 <div class="dashboard">
-  <header class="header">
-    <h1>DevBoard</h1>
-    <button class="logout-btn" (click)="logout()">Cerrar sesión</button>
-  </header>
+  <app-navbar />
 
   @if (isLoading()) {
     <div class="loading">Cargando...</div>
@@ -34,14 +31,7 @@
           <span class="card-value warn">{{ d.staleApplications.length }}</span>
         </div>
 
-        <div class="actions">
-          <button class="btn-action" (click)="goToApplications()">
-            Ver todas las postulaciones →
-          </button>
-          <button class="btn-action" (click)="goToContacts()">
-            Ver contactos →
-          </button>
-        </div>
+      
       </section>
 
       <div class="grid">

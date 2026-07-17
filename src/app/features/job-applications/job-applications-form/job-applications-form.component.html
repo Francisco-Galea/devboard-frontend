@@ -1,10 +1,6 @@
 <div class="page">
-  <header class="header">
-    <div class="header-left">
-      <button class="back-btn" (click)="goBack()">← Postulaciones</button>
-      <h1>{{ isEditing() ? 'Editar postulación' : 'Nueva postulación' }}</h1>
-    </div>
-  </header>
+  
+  <app-navbar />
 
   <div class="content">
     @if (isLoading()) {

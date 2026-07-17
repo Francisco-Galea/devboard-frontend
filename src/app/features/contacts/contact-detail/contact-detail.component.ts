@@ -3,11 +3,12 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { ContactService } from '../../../core/services/contact.service';
 import { Contact } from '../../../core/models/contact.model';
+import { NavbarComponent } from '../../../shared/navbar/navbar.component';
 
 @Component({
   selector: 'app-contact-detail',
   standalone: true,
-  imports: [DatePipe],
+  imports: [DatePipe, NavbarComponent],
   templateUrl: './contact-detail.component.html',
   styleUrl: './contact-detail.component.css'
 })

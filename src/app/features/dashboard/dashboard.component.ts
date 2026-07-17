@@ -4,11 +4,12 @@ import { DatePipe } from '@angular/common';
 import { DashboardService } from '../../core/services/dashboard.service';
 import { AuthService } from '../../core/services/auth.service';
 import { DashboardData } from '../../core/models/dashboard.model';
+import { NavbarComponent } from '../../shared/navbar/navbar.component';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [DatePipe],
+  imports: [DatePipe, NavbarComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: 'dashboard.component.css'
 })
