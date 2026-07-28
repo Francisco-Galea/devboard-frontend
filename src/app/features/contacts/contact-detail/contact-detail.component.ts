@@ -4,11 +4,13 @@ import { DatePipe } from '@angular/common';
 import { ContactService } from '../../../core/services/contact.service';
 import { Contact } from '../../../core/models/contact.model';
 import { NavbarComponent } from '../../../shared/navbar/navbar.component';
+import { ToastService } from '../../../shared/toast/toast.service';
+import { ConfirmModalComponent } from '../../../shared/confirm-modal/confirm-modal.component';
 
 @Component({
   selector: 'app-contact-detail',
   standalone: true,
-  imports: [DatePipe, NavbarComponent],
+  imports: [DatePipe, NavbarComponent, ConfirmModalComponent],
   templateUrl: './contact-detail.component.html',
   styleUrl: './contact-detail.component.css'
 })
@@ -16,11 +18,13 @@ export class ContactDetailComponent implements OnInit {
   private service = inject(ContactService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private toastService = inject(ToastService);
 
   readonly data = signal<Contact | null>(null);
   readonly isLoading = signal(true);
   readonly error = signal<string | null>(null);
   readonly isDeleting = signal(false);
+  readonly showDeleteModal = signal(false);
 
   private id!: string;
 
@@ -39,17 +43,24 @@ export class ContactDetailComponent implements OnInit {
   }
 
   onDelete(): void {
-    if (!confirm('¿Seguro que querés eliminar este contacto?')) return;
+  this.showDeleteModal.set(true);
+}
 
-    this.isDeleting.set(true);
-    this.service.delete(this.id).subscribe({
-      next: () => this.router.navigate(['/contacts']),
-      error: () => {
-        this.isDeleting.set(false);
-        this.error.set('No se pudo eliminar el contacto.');
-      }
-    });
-  }
+onDeleteConfirmed(): void {
+  this.showDeleteModal.set(false);
+  this.isDeleting.set(true);
+  this.service.delete(this.id).subscribe({
+    next: () => {
+      this.toastService.show('Contacto eliminado.');
+      this.router.navigate(['/contacts']);
+    },
+    error: () => {
+      this.isDeleting.set(false);
+      this.toastService.show('No se pudo eliminar el contacto.', 'error');
+      this.error.set('No se pudo eliminarel contacto.');
+    }
+  });
+}
 
   goToEdit(): void {
     this.router.navigate(['/contacts', this.id, 'edit']);

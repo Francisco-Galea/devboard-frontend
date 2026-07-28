@@ -57,3 +57,12 @@
     }
   </div>
 </div>
+
+@if (showDeleteModal()) {
+  <app-confirm-modal
+    message="¿Seguro que querés eliminar este contacto? Esta acción no se puede deshacer."
+    confirmLabel="Eliminar"
+    (confirmed)="onDeleteConfirmed()"
+    (cancelled)="showDeleteModal.set(false)"
+  />
+}

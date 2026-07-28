@@ -1,0 +1,50 @@
+<div class="overlay" (click)="onClose()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Nuevo contacto</h2>
+      <button class="btn-close" (click)="onClose()">✕</button>
+    </div>
+
+    @if (error()) {
+      <div class="error-banner">{{ error() }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form">
+      <div class="field">
+        <label for="fullName">Nombre completo *</label>
+        <input id="fullName" type="text" formControlName="fullName" />
+        @if (form.controls.fullName.invalid && form.controls.fullName.touched) {
+          <span class="field-error">El nombre es obligatorio.</span>
+        }
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="company">Empresa</label>
+          <input id="company" type="text" formControlName="company" />
+        </div>
+        <div class="field">
+          <label for="role">Rol</label>
+          <input id="role" type="text" formControlName="role" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" type="email" formControlName="email" />
+      </div>
+
+      <div class="field">
+        <label for="linkedInUrl">LinkedIn</label>
+        <input id="linkedInUrl" type="url" formControlName="linkedInUrl" placeholder="https://linkedin.com/in/..." />
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn-secondary" (click)="onClose()">Cancelar</button>
+        <button type="submit" class="btn-primary" [disabled]="form.invalid || isSaving()">
+          {{ isSaving() ? 'Guardando...' : 'Crear contacto' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

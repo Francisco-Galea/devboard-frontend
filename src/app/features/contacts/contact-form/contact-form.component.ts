@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ContactService } from '../../../core/services/contact.service';
 import { NavbarComponent } from '../../../shared/navbar/navbar.component';
+import { ToastService } from '../../../shared/toast/toast.service';
 
 @Component({
   selector: 'app-contact-form',
@@ -16,7 +17,8 @@ export class ContactFormComponent implements OnInit {
   private service = inject(ContactService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
-
+  private toastService = inject(ToastService);
+  
   readonly isEditing = signal(false);
   readonly isLoading = signal(false);
   readonly isSaving = signal(false);
@@ -61,36 +63,40 @@ export class ContactFormComponent implements OnInit {
   }
 
   onSubmit(): void {
-    if (this.form.invalid) return;
+  if (this.form.invalid) return;
 
-    this.isSaving.set(true);
-    this.error.set(null);
+  this.isSaving.set(true);
+  this.error.set(null);
 
-    const raw = this.form.getRawValue();
-    const request = {
-      fullName: raw.fullName!,
-      company: raw.company || null,
-      role: raw.role || null,
-      email: raw.email || null,
-      linkedInUrl: raw.linkedInUrl || null,
-      notes: raw.notes || null
-    };
+  const raw = this.form.getRawValue();
+  const request = {
+    fullName: raw.fullName!,
+    company: raw.company || null,
+    role: raw.role || null,
+    email: raw.email || null,
+    linkedInUrl: raw.linkedInUrl || null,
+    notes: raw.notes || null
+  };
 
-    const operation = this.isEditing()
-      ? this.service.update(this.editId!, request)
-      : this.service.create(request);
+  const operation = this.isEditing()
+    ? this.service.update(this.editId!, request)
+    : this.service.create(request);
 
-    operation.subscribe({
-      next: () => {
-        this.isSaving.set(false);
-        this.router.navigate(['/contacts']);
-      },
-      error: () => {
-        this.isSaving.set(false);
-        this.error.set('No se pudo guardar el contacto.');
-      }
-    });
-  }
+  operation.subscribe({
+    next: () => {
+      this.isSaving.set(false);
+      this.toastService.show(
+        this.isEditing() ? 'Contacto actualizado.' : 'Contacto creado.'
+      );
+      this.router.navigate(['/contacts']);
+    },
+    error: () => {
+      this.isSaving.set(false);
+      this.toastService.show('No se pudo guardar el contacto.', 'error');
+      this.error.set('No se pudo guardar el contacto.');
+    }
+  });
+}
 
   goBack(): void {
     this.router.navigate(['/contacts']);

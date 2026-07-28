@@ -6,11 +6,13 @@ import { JobApplicationService } from '../../../core/services/job-application.se
 import { InterviewService } from '../../../core/services/interview.service';
 import { JobApplicationDetail } from '../../../core/models/job-application.model';
 import { NavbarComponent } from '../../../shared/navbar/navbar.component';
+import { ToastService } from '../../../shared/toast/toast.service';
+import { ConfirmModalComponent } from '../../../shared/confirm-modal/confirm-modal.component';
 
 @Component({
   selector: 'app-job-application-detail',
   standalone: true,
-  imports: [DatePipe, ReactiveFormsModule, NavbarComponent],
+  imports: [DatePipe, ReactiveFormsModule, NavbarComponent, ConfirmModalComponent],
   templateUrl: './job-applications-details.component.html',
   styleUrl: './job-applications-details.component.css'
 })
@@ -20,7 +22,9 @@ export class JobApplicationDetailComponent implements OnInit {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private fb = inject(FormBuilder);
+  private toastService = inject(ToastService);
 
+  readonly showDeleteModal = signal(false);
   readonly data = signal<JobApplicationDetail | null>(null);
   readonly isLoading = signal(true);
   readonly error = signal<string | null>(null);
@@ -94,52 +98,56 @@ export class JobApplicationDetailComponent implements OnInit {
   }
 
   onChangeStatus(): void {
-    if (this.statusForm.invalid) return;
+  if (this.statusForm.invalid) return;
 
-    this.isChangingStatus.set(true);
-    const raw = this.statusForm.getRawValue();
+  this.isChangingStatus.set(true);
+  const raw = this.statusForm.getRawValue();
 
-    this.service.changeStatus(this.id, {
-      newStatus: raw.newStatus!,
-      notes: raw.notes || null
-    }).subscribe({
-      next: () => {
-        this.isChangingStatus.set(false);
-        this.showStatusForm.set(false);
-        this.statusForm.reset();
-        this.loadData();
-      },
-      error: () => {
-        this.isChangingStatus.set(false);
-        this.error.set('No se pudo cambiar el estado.');
-      }
-    });
-  }
+  this.service.changeStatus(this.id, {
+    newStatus: raw.newStatus!,
+    notes: raw.notes || null
+  }).subscribe({
+    next: () => {
+      this.isChangingStatus.set(false);
+      this.showStatusForm.set(false);
+      this.statusForm.reset();
+      this.toastService.show('Estado actualizado.');
+      this.loadData();
+    },
+    error: () => {
+      this.isChangingStatus.set(false);
+      this.toastService.show('No se pudo cambiar el estado.', 'error');
+      this.error.set('No se pudo cambiar el estado.');
+    }
+  });
+}
 
   onCreateInterview(): void {
-    if (this.interviewForm.invalid) return;
+  if (this.interviewForm.invalid) return;
 
-    this.isSavingInterview.set(true);
-    const raw = this.interviewForm.getRawValue();
+  this.isSavingInterview.set(true);
+  const raw = this.interviewForm.getRawValue();
 
-    this.interviewService.create({
-      jobApplicationId: this.id,
-      type: raw.type!,
-      notes: raw.notes || null,
-      scheduledAt: new Date(raw.scheduledAt!).toISOString()
-    }).subscribe({
-      next: () => {
-        this.isSavingInterview.set(false);
-        this.showInterviewForm.set(false);
-        this.interviewForm.reset();
-        this.loadData();
-      },
-      error: () => {
-        this.isSavingInterview.set(false);
-        this.error.set('No se pudo crear la entrevista.');
-      }
-    });
-  }
+  this.interviewService.create({
+    jobApplicationId: this.id,
+    type: raw.type!,
+    notes: raw.notes || null,
+    scheduledAt: new Date(raw.scheduledAt!).toISOString()
+  }).subscribe({
+    next: () => {
+      this.isSavingInterview.set(false);
+      this.showInterviewForm.set(false);
+      this.interviewForm.reset();
+      this.toastService.show('Entrevista agregada.');
+      this.loadData();
+    },
+    error: () => {
+      this.isSavingInterview.set(false);
+      this.toastService.show('No se pudo crear la entrevista.', 'error');
+      this.error.set('No se pudo crear la entrevista.');
+    }
+  });
+}
 
   onDeleteInterview(interviewId: string): void {
     if (!confirm('¿Seguro que querés eliminar esta entrevista?')) return;
@@ -158,19 +166,24 @@ export class JobApplicationDetailComponent implements OnInit {
   }
 
   onDelete(): void {
-    if (!confirm('¿Seguro que querés eliminar esta postulación?')) return;
+  this.showDeleteModal.set(true);
+}
 
-    this.isDeleting.set(true);
-    this.service.delete(this.id).subscribe({
-      next: () => {
-        this.router.navigate(['/job-applications']);
-      },
-      error: () => {
-        this.isDeleting.set(false);
-        this.error.set('No se pudo eliminar la postulación.');
-      }
-    });
-  }
+onDeleteConfirmed(): void {
+  this.showDeleteModal.set(false);
+  this.isDeleting.set(true);
+  this.service.delete(this.id).subscribe({
+    next: () => {
+      this.toastService.show('Postulación eliminada.');
+      this.router.navigate(['/job-applications']);
+    },
+    error: () => {
+      this.isDeleting.set(false);
+      this.toastService.show('No se pudo eliminar la postulación.', 'error');
+      this.error.set('No se pudo eliminar la postulación.');
+    }
+  });
+}
 
   goToEdit(): void {
     this.router.navigate(['/job-applications', this.id, 'edit']);
