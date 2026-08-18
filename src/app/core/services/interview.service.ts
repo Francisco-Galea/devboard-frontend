@@ -13,7 +13,9 @@ export interface CreateInterviewRequest {
 }
 
 @Injectable({ providedIn: 'root' })
+
 export class InterviewService {
+
   private readonly apiUrl = `${environment.apiUrl}/interviews`;
 
   constructor(private http: HttpClient) {}
@@ -27,4 +29,5 @@ export class InterviewService {
   delete(id: string): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
+  
 }

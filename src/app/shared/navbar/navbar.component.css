@@ -6,6 +6,9 @@
   background: #1a1a2e;
   color: white;
   gap: 2rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
 }
 
 .brand {

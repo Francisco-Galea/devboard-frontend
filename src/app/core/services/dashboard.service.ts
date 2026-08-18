@@ -6,7 +6,9 @@ import { ApiResponse } from '../models/api-response.model';
 import { DashboardData } from '../models/dashboard.model';
 
 @Injectable({ providedIn: 'root' })
+
 export class DashboardService {
+  
   private readonly apiUrl = `${environment.apiUrl}/dashboard`;
 
   constructor(private http: HttpClient) {}
@@ -16,4 +18,5 @@ export class DashboardService {
       .get<ApiResponse<DashboardData>>(this.apiUrl)
       .pipe(map(response => response.data!));
   }
+
 }

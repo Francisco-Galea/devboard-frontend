@@ -6,7 +6,9 @@ import { ApiResponse } from '../models/api-response.model';
 import { Contact, CreateContactRequest, UpdateContactRequest } from '../models/contact.model';
 
 @Injectable({ providedIn: 'root' })
+
 export class ContactService {
+
   private readonly apiUrl = `${environment.apiUrl}/contacts`;
 
   constructor(private http: HttpClient) {}
@@ -38,4 +40,5 @@ export class ContactService {
   delete(id: string): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
+  
 }

@@ -61,4 +61,12 @@ export class DashboardComponent implements OnInit {
   goToContacts(): void {
   this.router.navigate(['/contacts']);
   }
+
+  daysUntil(dateString: string): number {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const target = new Date(dateString);
+    target.setHours(0, 0, 0, 0);
+    return Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+  }
 }

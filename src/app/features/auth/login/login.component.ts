@@ -32,18 +32,22 @@ export class LoginComponent {
     const { email, password } = this.form.getRawValue();
 
     this.authService.login({ email: email!, password: password! }).subscribe({
-      next: (response) => {
-        this.isLoading.set(false);
-        if (response.success) {
-          this.router.navigate(['/dashboard']);
-        } else {
-          this.errorMessage.set(response.error ?? 'Error al iniciar sesión.');
-        }
-      },
-      error: () => {
-        this.isLoading.set(false);
-        this.errorMessage.set('No se pudo conectar con el servidor.');
-      }
-    });
+  next: (response) => {
+    this.isLoading.set(false);
+    if (response.success) {
+      this.router.navigate(['/dashboard']);
+    } else {
+      this.errorMessage.set(response.error ?? 'Error al iniciar sesión.');
+    }
+  },
+  error: (err) => {
+    this.isLoading.set(false);
+    if (err.status === 401) {
+      this.errorMessage.set('Email o contraseña incorrectos.');
+    } else {
+      this.errorMessage.set('No se pudo conectar con el servidor.');
+    }
+  }
+});
   }
 }

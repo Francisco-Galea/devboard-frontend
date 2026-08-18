@@ -10,64 +10,81 @@
 
     <!-- Filtros -->
     <div class="filters">
-      <input
-        type="text"
-        placeholder="Buscar por empresa o puesto..."
-        [ngModel]="filterText()"
-        (ngModelChange)="filterText.set($event)"
-        class="filter-input"
-      />
-      <select
-        [ngModel]="filterStatus()"
-        (ngModelChange)="filterStatus.set($event)"
-        class="filter-select"
-      >
+      <input type="text" placeholder="Buscar por empresa o puesto..." [ngModel]="filterText()"
+        (ngModelChange)="filterText.set($event)" class="filter-input" />
+      <select [ngModel]="filterStatus()" (ngModelChange)="filterStatus.set($event)" class="filter-select">
         <option value="">Todos los estados</option>
         @for (status of statuses; track status) {
-          <option [value]="status">{{ statusLabels[status] }}</option>
+        <option [value]="status">{{ statusLabels[status] }}</option>
+        }
+      </select>
+      <select [ngModel]="sortBy()" (ngModelChange)="sortBy.set($event)" class="filter-select">
+        <option value="date-desc">Más reciente</option>
+        <option value="date-asc">Más antigua</option>
+        <option value="company">Empresa A-Z</option>
+        <option value="status">Estado</option>
+      </select>
+      @if (filterStatus() || filterText()) {
+      <button class="btn-clear" (click)="clearFilters()">Limpiar</button>
+      }
+      <input type="text" placeholder="Buscar por empresa o puesto..." [ngModel]="filterText()"
+        (ngModelChange)="filterText.set($event)" class="filter-input" />
+      <select [ngModel]="filterStatus()" (ngModelChange)="filterStatus.set($event)" class="filter-select">
+        <option value="">Todos los estados</option>
+        @for (status of statuses; track status) {
+        <option [value]="status">{{ statusLabels[status] }}</option>
         }
       </select>
       @if (filterStatus() || filterText()) {
-        <button class="btn-clear" (click)="clearFilters()">Limpiar</button>
+      <button class="btn-clear" (click)="clearFilters()">Limpiar</button>
       }
     </div>
 
     @if (isLoading()) {
-      <div class="loading">Cargando...</div>
+    <div class="loading">Cargando...</div>
     }
 
     @if (error()) {
-      <div class="error-banner">{{ error() }}</div>
+    <div class="error-banner">{{ error() }}</div>
     }
 
     @if (!isLoading()) {
-      @if (filtered().length === 0) {
-        <div class="empty">
-          <p>No hay postulaciones que coincidan con los filtros.</p>
-        </div>
+    @if (filtered().length === 0) {
+    <div class="empty">
+      @if (filterStatus() || filterText()) {
+      <p>No hay postulaciones que coincidan con los filtros.</p>
+      <button class="btn-clear-empty" (click)="clearFilters()">Limpiar filtros</button>
       } @else {
-        <div class="count">{{ filtered().length }} postulación/es</div>
-        <ul class="list">
-          @for (app of filtered(); track app.id) {
-            <li class="card" (click)="goToDetail(app.id)">
-              <div class="card-main">
-                <p class="company">{{ app.companyName }}</p>
-                <p class="position">{{ app.position }}</p>
-                @if (app.contactFullName) {
-                  <p class="contact">Contacto: {{ app.contactFullName }}</p>
-                }
-              </div>
-              <div class="card-meta">
-                <span class="status-badge status-{{ app.currentStatus.toLowerCase() }}">
-                  {{ statusLabels[app.currentStatus] ?? app.currentStatus }}
-                </span>
-                <span class="date">{{ app.appliedAt | date:'dd/MM/yyyy' }}</span>
-                <button class="btn-edit" (click)="goToEdit($event, app.id)">Editar</button>
-              </div>
-            </li>
-          }
-        </ul>
+      <p>Todavía no tenés postulaciones registradas.</p>
+      <button class="btn-create-empty" (click)="goToCreate()">+ Crear tu primera postulación</button>
       }
+    </div>
+    } @else {
+    <div class="count">{{ filtered().length }} postulación/es</div>
+    <ul class="list">
+      @for (app of filtered(); track app.id) {
+      <li class="card" [class.stale]="isStale(app.updatedAt)" (click)="goToDetail(app.id)">
+        <div class="card-main">
+          <p class="company">{{ app.companyName }}</p>
+          <p class="position">{{ app.position }}</p>
+          @if (app.contactFullName) {
+          <p class="contact">Contacto: {{ app.contactFullName }}</p>
+          }
+          @if (isStale(app.updatedAt)) {
+            <p class="stale-indicator">Sin actualizar hace más de 14 días</p>
+          }
+        </div>
+        <div class="card-meta">
+          <span class="status-badge status-{{ app.currentStatus.toLowerCase() }}">
+            {{ statusLabels[app.currentStatus] ?? app.currentStatus }}
+          </span>
+          <span class="date">{{ app.appliedAt | date:'dd/MM/yyyy' }}</span>
+          <button class="btn-edit" (click)="goToEdit($event, app.id)">Editar</button>
+        </div>
+      </li>
+      }
+    </ul>
+    }
     }
   </div>
 </div>

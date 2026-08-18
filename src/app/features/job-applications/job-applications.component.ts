@@ -22,6 +22,7 @@ export class JobApplicationsComponent implements OnInit {
   readonly error = signal<string | null>(null);
   readonly filterStatus = signal<string>('');
   readonly filterText = signal<string>('');
+  readonly sortBy = signal<string>('date-desc');
 
   readonly statusLabels: Record<string, string> = {
     Applied: 'Aplicado',
@@ -33,27 +34,41 @@ export class JobApplicationsComponent implements OnInit {
     Withdrawn: 'Retirado'
   };
 
+  
+
   readonly statuses = Object.keys(this.statusLabels);
 
   readonly filtered = computed(() => {
-    let result = this.applications();
+  let result = this.applications();
 
-    const status = this.filterStatus();
-    if (status) {
-      result = result.filter(a => a.currentStatus === status);
-    }
+  const status = this.filterStatus();
+  if (status) {
+    result = result.filter(a => a.currentStatus === status);
+  }
 
-    const text = this.filterText().toLowerCase().trim();
-    if (text) {
-      result = result.filter(a =>
-        a.companyName.toLowerCase().includes(text) ||
-        a.position.toLowerCase().includes(text)
-      );
-    }
+  const text = this.filterText().toLowerCase().trim();
+  if (text) {
+    result = result.filter(a =>
+      a.companyName.toLowerCase().includes(text) ||
+      a.position.toLowerCase().includes(text)
+    );
+  }
 
-    return result;
-  });
-
+  switch (this.sortBy()) {
+    case 'date-asc':
+      return [...result].sort((a, b) =>
+        new Date(a.appliedAt).getTime() - new Date(b.appliedAt).getTime());
+    case 'company':
+      return [...result].sort((a, b) =>
+        a.companyName.localeCompare(b.companyName));
+    case 'status':
+      return [...result].sort((a, b) =>
+        a.currentStatus.localeCompare(b.currentStatus));
+    default: // date-desc
+      return [...result].sort((a, b) =>
+        new Date(b.appliedAt).getTime() - new Date(a.appliedAt).getTime());
+  }
+});
   ngOnInit(): void {
     this.service.getAll().subscribe({
       next: (data) => {
@@ -87,5 +102,12 @@ export class JobApplicationsComponent implements OnInit {
   goToEdit(event: Event, id: string): void {
   event.stopPropagation();
   this.router.navigate(['/job-applications', id, 'edit']);
+  }
+
+  isStale(updatedAt: string): boolean {
+  const daysSince = Math.floor(
+    (new Date().getTime() - new Date(updatedAt).getTime()) / (1000 * 60 * 60 * 24)
+  );
+  return daysSince >= 14;
   }
 }

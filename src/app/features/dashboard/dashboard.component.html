@@ -2,119 +2,126 @@
   <app-navbar />
 
   @if (isLoading()) {
-    <div class="loading">Cargando...</div>
+  <div class="loading">Cargando...</div>
   }
 
   @if (error()) {
-    <div class="error-banner">{{ error() }}</div>
+  <div class="error-banner">{{ error() }}</div>
   }
 
   @if (data(); as d) {
-    <main class="content">
+  <main class="content">
 
-      <!-- Tarjetas de resumen -->
-      <section class="cards">
-        <div class="card">
-          <span class="card-label">Total postulaciones</span>
-          <span class="card-value">{{ d.totalApplications }}</span>
-        </div>
-        <div class="card">
-          <span class="card-label">Este mes</span>
-          <span class="card-value">{{ d.applicationsThisMonth }}</span>
-        </div>
-        <div class="card">
-          <span class="card-label">Entrevistas próximas</span>
-          <span class="card-value">{{ d.upcomingInterviews.length }}</span>
-        </div>
-        <div class="card">
-          <span class="card-label">Sin actualizar</span>
-          <span class="card-value warn">{{ d.staleApplications.length }}</span>
-        </div>
+    <!-- Tarjetas de resumen -->
+    <section class="cards">
+      <div class="card">
+        <span class="card-label">Total postulaciones</span>
+        <span class="card-value">{{ d.totalApplications }}</span>
+      </div>
+      <div class="card">
+        <span class="card-label">Este mes</span>
+        <span class="card-value">{{ d.applicationsThisMonth }}</span>
+      </div>
+      <div class="card">
+        <span class="card-label">Entrevistas próximas</span>
+        <span class="card-value">{{ d.upcomingInterviews.length }}</span>
+      </div>
+      <div class="card">
+        <span class="card-label">Sin actualizar</span>
+        <span class="card-value warn">{{ d.staleApplications.length }}</span>
+      </div>
 
-      
+
+    </section>
+
+    <div class="grid">
+
+      <!-- Estado del mes -->
+      <section class="panel">
+        <h2>Estado este mes</h2>
+        @if (d.statusBreakdownThisMonth.length === 0) {
+        <p class="empty">Sin postulaciones este mes.</p>
+        } @else {
+        <ul class="status-list">
+          @for (item of d.statusBreakdownThisMonth; track item.status) {
+          <li class="status-item">
+            <span class="status-badge status-{{ item.status.toLowerCase() }}">
+              {{ statusLabels[item.status] ?? item.status }}
+            </span>
+            <span class="status-count">{{ item.count }}</span>
+          </li>
+          }
+        </ul>
+        }
       </section>
 
-      <div class="grid">
+      <!-- Última postulación -->
+      <section class="panel">
+        <h2>Última postulación</h2>
+        @if (d.lastApplication) {
+        <div class="last-app">
+          <p class="company">{{ d.lastApplication.companyName }}</p>
+          <p class="position">{{ d.lastApplication.position }}</p>
+          <p class="date">{{ d.lastApplication.appliedAt | date:'dd/MM/yyyy' }}</p>
+          <span class="status-badge status-{{ d.lastApplication.currentStatus.toLowerCase() }}">
+            {{ statusLabels[d.lastApplication.currentStatus] ?? d.lastApplication.currentStatus }}
+          </span>
+        </div>
+        } @else {
+        <p class="empty">Sin postulaciones todavía.</p>
+        }
+      </section>
 
-        <!-- Estado del mes -->
-        <section class="panel">
-          <h2>Estado este mes</h2>
-          @if (d.statusBreakdownThisMonth.length === 0) {
-            <p class="empty">Sin postulaciones este mes.</p>
-          } @else {
-            <ul class="status-list">
-              @for (item of d.statusBreakdownThisMonth; track item.status) {
-                <li class="status-item">
-                  <span class="status-badge status-{{ item.status.toLowerCase() }}">
-                    {{ statusLabels[item.status] ?? item.status }}
-                  </span>
-                  <span class="status-count">{{ item.count }}</span>
-                </li>
-              }
-            </ul>
-          }
-        </section>
-
-        <!-- Última postulación -->
-        <section class="panel">
-          <h2>Última postulación</h2>
-          @if (d.lastApplication) {
-            <div class="last-app">
-              <p class="company">{{ d.lastApplication.companyName }}</p>
-              <p class="position">{{ d.lastApplication.position }}</p>
-              <p class="date">{{ d.lastApplication.appliedAt | date:'dd/MM/yyyy' }}</p>
-              <span class="status-badge status-{{ d.lastApplication.currentStatus.toLowerCase() }}">
-                {{ statusLabels[d.lastApplication.currentStatus] ?? d.lastApplication.currentStatus }}
-              </span>
+      <!-- Próximas entrevistas -->
+      <section class="panel">
+        <h2>Próximas entrevistas</h2>
+        @if (d.upcomingInterviews.length === 0) {
+        <p class="empty">Sin entrevistas próximas.</p>
+        } @else {
+        <ul class="interview-list">
+          @for (interview of d.upcomingInterviews; track interview.id) {
+          <li class="interview-item" (click)="goToApplication(interview.jobApplicationId)" style="cursor:pointer">
+            <div class="interview-info">
+              <p class="company">{{ interview.companyName }}</p>
+              <p class="position">{{ interview.type }}</p>
             </div>
-          } @else {
-            <p class="empty">Sin postulaciones todavía.</p>
-          }
-        </section>
-
-        <!-- Próximas entrevistas -->
-        <section class="panel">
-          <h2>Próximas entrevistas</h2>
-          @if (d.upcomingInterviews.length === 0) {
-            <p class="empty">Sin entrevistas próximas.</p>
-          } @else {
-            <ul class="interview-list">
-              @for (interview of d.upcomingInterviews; track interview.id) {
-                <li class="interview-item" (click)="goToApplication(interview.jobApplicationId)" style="cursor:pointer">
-                  <div class="interview-info">
-                    <p class="company">{{ interview.companyName }}</p>
-                    <p class="position">{{ interview.type }}</p>
-                  </div>
-                  <span class="interview-date">
-                    {{ interview.scheduledAt | date:'dd/MM' }}
-                  </span>
-                </li>
+            <div class="interview-right">
+              <span class="interview-date">{{ interview.scheduledAt | date:'dd/MM' }}</span>
+              @if (daysUntil(interview.scheduledAt) === 0) {
+              <span class="days-badge today">Hoy</span>
+              } @else if (daysUntil(interview.scheduledAt) === 1) {
+              <span class="days-badge soon">Mañana</span>
+              } @else {
+              <span class="days-badge">{{ daysUntil(interview.scheduledAt) }}d</span>
               }
-            </ul>
+            </div>
+          </li>
           }
-        </section>
+        </ul>
+        }
+      </section>
 
-        <!-- Postulaciones sin actualizar -->
-        <section class="panel">
-          <h2>Sin actualizar</h2>
-          @if (d.staleApplications.length === 0) {
-            <p class="empty">Todo al día.</p>
-          } @else {
-            <ul class="stale-list">
-              @for (app of d.staleApplications; track app.id) {
-                <li class="stale-item">
-                  <div class="stale-info">
-                    <p class="company">{{ app.companyName }}</p>
-                    <p class="position">{{ app.position }}</p>
-                  </div>
-                  <span class="stale-days">{{ app.daysSinceLastUpdate }}d</span>
-                </li>
-              }
-            </ul>
+      <!-- Postulaciones sin actualizar -->
+      <section class="panel">
+        <h2>Sin actualizar</h2>
+        @if (d.staleApplications.length === 0) {
+        <p class="empty">Todo al día.</p>
+        } @else {
+        <ul class="stale-list">
+          @for (app of d.staleApplications; track app.id) {
+          <li class="stale-item">
+            <div class="stale-info">
+              <p class="company">{{ app.companyName }}</p>
+              <p class="position">{{ app.position }}</p>
+            </div>
+            <span class="stale-days">{{ app.daysSinceLastUpdate }}d</span>
+          </li>
           }
-        </section>
+        </ul>
+        }
+      </section>
 
-      </div>
-    </main>
+    </div>
+  </main>
   }
 </div>

@@ -7,6 +7,7 @@ export interface JobApplication {
   currentStatus: string;
   appliedAt: string;
   createdAt: string;
+  updatedAt: string;
   contactId: string | null;
   contactFullName: string | null;
 }

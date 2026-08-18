@@ -13,7 +13,9 @@ import {
 } from '../models/job-application.model';
 
 @Injectable({ providedIn: 'root' })
+
 export class JobApplicationService {
+
   private readonly apiUrl = `${environment.apiUrl}/jobapplications`;
 
   constructor(private http: HttpClient) {}
@@ -51,4 +53,5 @@ export class JobApplicationService {
       .post<ApiResponse<ApplicationStatus>>(`${this.apiUrl}/${id}/status`, request)
       .pipe(map(r => r.data!));
   }
+  
 }
